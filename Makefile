@@ -1,26 +1,60 @@
-CXX = g++
-CXXFLAGS = -std=c++17 -Wall -Wextra -pthread -O2
+CXX = clang
+CXXFLAGS = -std=c++17 -Wall -Wextra -Ilib -Isrc -pthread
 
-LIB_NAME = liblogger.so
-APP_NAME = app
+BUILD_DIR = build
+TEST_DIR = tests
 
-HEADERS = Logger.h SafeQueue.h
+APP_TARGET = $(BUILD_DIR)/app
+LIB_TARGET = $(BUILD_DIR)/libLogger.so
 
-.PHONY: all lib app clean test
+TEST_LIB_TARGET = $(BUILD_DIR)/test_lib_bin
+TEST_PROC_TARGET = $(BUILD_DIR)/test_proc_bin
 
-all: lib app
+LIB_SRC = lib/Logger.cpp
+APP_SRCS = src/main.cpp src/LogProcessor.cpp
 
-lib: $(LIB_NAME)
+TEST_LIB_SRC = $(TEST_DIR)/test_lib.cpp
+TEST_PROC_SRC = $(TEST_DIR)/test_log_processing.cpp
 
-$(LIB_NAME): Logger.cpp Logger.h
-	$(CXX) $(CXXFLAGS) -fPIC -shared Logger.cpp -o $(LIB_NAME)
+LIB_OBJ = $(BUILD_DIR)/Logger.o
+APP_OBJS = $(APP_SRCS:src/%.cpp=$(BUILD_DIR)/%.o)
 
-app: main.cpp $(HEADERS) $(LIB_NAME)
-	$(CXX) $(CXXFLAGS) main.cpp -L. -llogger -Wl,-rpath,. -o $(APP_NAME)
+LDFLAGS = -L$(BUILD_DIR) -lLogger -Wl,-rpath,'$$ORIGIN'
 
-test: all
-	@echo "--- Запуск тестирования приложения ---"
-	./$(APP_NAME) test_log.txt WARNING
+all: $(LIB_TARGET) $(APP_TARGET)
+
+$(BUILD_DIR):
+	mkdir -p $(BUILD_DIR)
+
+$(LIB_TARGET): $(LIB_OBJ)
+	$(CXX) -shared -o $@ $^
+
+$(BUILD_DIR)/Logger.o: $(LIB_SRC) | $(BUILD_DIR)
+	$(CXX) $(CXXFLAGS) -fPIC -c $< -o $@
+
+$(APP_TARGET): $(APP_OBJS) | $(LIB_TARGET)
+	$(CXX) $(APP_OBJS) -o $@ $(LDFLAGS)
+
+$(BUILD_DIR)/%.o: src/%.cpp | $(BUILD_DIR)
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+$(TEST_LIB_TARGET): $(TEST_LIB_SRC) | $(LIB_TARGET) $(BUILD_DIR)
+	$(CXX) $(CXXFLAGS) $< -o $@ $(LDFLAGS)
+
+$(TEST_PROC_TARGET): $(TEST_PROC_SRC) $(BUILD_DIR)/LogProcessor.o | $(LIB_TARGET) $(BUILD_DIR)
+	$(CXX) $(CXXFLAGS) $^ -o $@ $(LDFLAGS)
+
+test_lib: $(TEST_LIB_TARGET)
+	@echo "\n--- Running Library Tests ---"
+	@cd $(BUILD_DIR) && ./test_lib_bin
+
+test_proc: $(TEST_PROC_TARGET)
+	@echo "\n--- Running LogProcessor Tests ---"
+	@cd $(BUILD_DIR) && ./test_proc_bin
+
+test: test_lib test_proc
 
 clean:
-	rm -f $(LIB_NAME) $(APP_NAME) test_log.txt
+	rm -rf $(BUILD_DIR)
+
+.PHONY: all clean test test_lib test_proc

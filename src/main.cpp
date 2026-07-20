@@ -1,4 +1,4 @@
-#include "../include/Logger.h"
+#include "../lib/Logger.h"
 #include <iostream>
 #include <string>
 #include <thread>
@@ -18,7 +18,7 @@ std::optional<LogLevel> parse_log_level(std::string str) {
 
 int main(int argc, char* argv[]) {
     if (argc < 3) {
-        std::cerr << "Help: " << argv[0] << " <path_to_file> <log_Level (INFO|WARNING|ERROR)>" << std::endl;
+        std::cerr << "Help: " << argv[0] << " <path_to_file> \\n <log_Level (INFO|WARNING|ERROR)>" << std::endl;
         return 1;
     }
 
@@ -38,7 +38,7 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    std::cout << "Для завершения работы введите команду: exit" << std::endl;
+    std::cout << "For exit type: exit" << std::endl;
 
     while (true) {
         std::string message;

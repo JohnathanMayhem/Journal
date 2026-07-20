@@ -34,7 +34,7 @@ private:
 public:
     explicit MPSCBoundedQueue(size_t size)
         : mask_{size - 1}, buffer_(size), enqueue_pos_{0}, dequeue_pos_{0} {
-        if (size & (size-1) == 0) {
+        if ((size & (size-1)) == 0) {
             size_ = size;
         } else {
             size--;
@@ -68,7 +68,7 @@ public:
         }
     }
 
-    void Enqueue(const T&& value) {
+    void Enqueue(T&& value) {
         if (TryEnqueue(value)) {
             return;
         }
@@ -85,7 +85,7 @@ public:
         }
     }
 
-    bool TryEnqueue(const T&& value) {
+    bool TryEnqueue(T&& value) {
         size_t pos = enqueue_pos_.load(std::memory_order_relaxed);
         Cell* cell = nullptr;
 

@@ -1,10 +1,10 @@
 #define LOGGER_EXPORT
-#include "Logger.h"
 #include <chrono>
 #include <ctime>
 #include <iomanip>
 #include <sstream>
 #include <stdexcept>
+#include "Logger.h"
 
 Logger::Logger(const std::string& filename, LogLevel default_level)
     : m_default_level(default_level)
@@ -24,7 +24,6 @@ Logger::~Logger() {
 
 void Logger::log(const std::string& message, LogLevel level) {
     std::lock_guard<std::mutex> lock(m_mutex);
-
     if (level < m_default_level) {
         return;
     }

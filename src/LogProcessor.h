@@ -1,13 +1,13 @@
-#ifndef LOGPROCESSOR_H
-#define LOGPROCESSOR_H
+#pragma once
 #include <exception>
 #include <iostream>
-#include "../include/Logger.h"
+#include "../lib/Logger.h"
 #include <memory>
 #include "MPSCQueue.h"
 #include <optional>
 #include <thread>
 #include "MPSCQueue.h"
+#include <chrono> 
 
 enum class LogLevel;
 
@@ -27,11 +27,11 @@ public:
 
 private:
     void process_queue();
+    void write_task(const LogTask& task); 
 
     std::unique_ptr<Logger> m_logger;
     std::unique_ptr<MPSCBoundedQueue<LogTask>> m_queue;
+    std::atomic<bool> m_stop{false};
     std::thread m_worker;
 };
 
-
-#endif //LOGPROCESSOR_H
