@@ -1,9 +1,10 @@
-#include "../lib/Logger.h"
 #include <iostream>
 #include <string>
 #include <thread>
 #include <optional>
 #include <algorithm>
+
+#include "../lib/Logger.h"
 #include "LogProcessor.h"
 
 std::optional<LogLevel> parse_log_level(std::string str) {

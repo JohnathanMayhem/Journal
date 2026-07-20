@@ -4,6 +4,11 @@
 #include <string>
 #include <fstream>
 #include <mutex>
+#include <chrono>
+#include <ctime>
+#include <iomanip>
+#include <sstream>
+#include <stdexcept>
 
 #if defined(_MSC_VER) // Для Windows
     #ifdef LOGGER_EXPORT

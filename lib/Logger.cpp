@@ -1,9 +1,4 @@
 #define LOGGER_EXPORT
-#include <chrono>
-#include <ctime>
-#include <iomanip>
-#include <sstream>
-#include <stdexcept>
 #include "Logger.h"
 
 Logger::Logger(const std::string& filename, LogLevel default_level)

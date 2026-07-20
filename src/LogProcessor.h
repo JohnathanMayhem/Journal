@@ -1,13 +1,14 @@
 #pragma once
 #include <exception>
 #include <iostream>
-#include "../lib/Logger.h"
 #include <memory>
 #include "MPSCQueue.h"
 #include <optional>
 #include <thread>
+#include <chrono>
+
+#include "../lib/Logger.h"
 #include "MPSCQueue.h"
-#include <chrono> 
 
 enum class LogLevel;
 
